@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTOS Slice View · Switch trace inspector</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="core.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#4ee5bb"/><path d="M7 23h5V12h6v11h6V12h5" fill="none" stroke="#092e2c" stroke-width="3" stroke-linejoin="round"/></svg>RTOS Slice View</h1>
+<div class="actions"><button id="demo">Load example</button><button id="edit">Paste CSV</button><button id="open" class="primary">Open trace ↑</button><input id="file" type="file" accept=".csv,.txt,text/csv" hidden></div>
+</div></header>
+<main class="wrap">
+<div class="headline">
+<div><div class="kicker">SINGLE CORE &nbsp; / &nbsp; SWITCH TRACE</div><h2 id="source"></h2></div>
+<div class="actions"><label for="idle">Idle task</label><select id="idle"></select><button id="export">Export JSON ↓</button></div>
+</div>
+<p id="error" role="alert" hidden></p>
+<p id="notice" role="status" hidden></p>
+<div id="result">
+<div class="stats">
+<div><span>CPU busy</span><strong id="busy"></strong></div>
+<div><span>Time window</span><strong id="span"></strong></div>
+<div><span>Task switches</span><strong id="switches"></strong></div>
+<div><span>Longest run</span><strong id="peak"></strong></div>
+</div>
+<section>
+<div class="title"><h3>Schedule</h3>
+<form id="range">
+<label>From <input id="from" inputmode="numeric"></label>
+<label>To <input id="to" inputmode="numeric"></label>
+<span class="unit"></span><button type="submit" id="apply">Zoom</button><button type="button" id="reset">Full trace</button>
+</form>
+</div>
+<p id="rangeError" role="alert" hidden></p>
+<div class="schedule">
+<div id="axis"></div>
+<div id="tracks"><div id="labels"></div><div id="plot">
+<canvas id="chart" aria-label="Running task timeline; use task summary buttons to inspect each longest run"></canvas>
+<div id="brush" hidden></div>
+</div></div>
+</div>
+<div class="inspector">
+<div class="actions"><button id="prev" aria-label="Previous run">‹</button><button id="next" aria-label="Next run">›</button><strong id="selected"></strong></div>
+<span id="info" aria-live="polite"></span><button id="zoom">Zoom to run</button>
+</div>
+</section>
+<p class="tip">Click a run to inspect it. Drag across the timeline to zoom. Times are in <span id="unitLong"></span>.</p>
+<section>
+<div class="title"><h3>Task summary</h3><span id="counts"></span></div>
+<div class="scroll"><table>
+<thead><tr><th>Task</th><th>CPU share</th><th>Runtime (<span class="unit"></span>)</th><th>Runs</th><th>Longest (<span class="unit"></span>)</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+</section>
+</div>
+<footer>Processed locally · Drop a CSV anywhere · Each timestamp starts the named task. Use END to close the last run.</footer>
+</main>
+<dialog id="dialog">
+<form id="pasteForm">
+<div class="title"><h3>Switch trace CSV</h3><button type="button" id="cancel" aria-label="Close">×</button></div>
+<p>Use timestamp_ns, timestamp_us or timestamp_ms and a task column. One switch per row in strictly increasing time order. Add a final END row to close the trace.</p>
+<textarea id="csv" spellcheck="false" rows="11" aria-label="Trace CSV"></textarea>
+<p id="pasteError" role="alert" hidden></p>
+<div class="actions"><button type="button" id="clear">Clear</button><button class="primary" type="submit">Analyze trace</button></div>
+</form>
+</dialog>
+</body>
+</html>
